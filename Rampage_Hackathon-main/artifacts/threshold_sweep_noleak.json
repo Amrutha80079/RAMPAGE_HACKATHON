@@ -1,0 +1,39 @@
+{
+  "n_val": 640,
+  "results": [
+    {
+      "threshold": 0.5,
+      "auto_route_pct": 0.021875,
+      "auto_team_acc": 1.0,
+      "auto_priority_acc": 0.7857142857142857,
+      "auto_both_acc": 0.7857142857142857
+    },
+    {
+      "threshold": 0.6,
+      "auto_route_pct": 0.003125,
+      "auto_team_acc": 1.0,
+      "auto_priority_acc": 1.0,
+      "auto_both_acc": 1.0
+    },
+    {
+      "threshold": 0.7,
+      "auto_route_pct": 0.0
+    },
+    {
+      "threshold": 0.75,
+      "auto_route_pct": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "auto_route_pct": 0.0
+    },
+    {
+      "threshold": 0.85,
+      "auto_route_pct": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "auto_route_pct": 0.0
+    }
+  ]
+}

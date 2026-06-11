@@ -1,0 +1,13 @@
+{
+  "name": "support-triage-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Support Triage UI + Vercel API routes",
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "@vercel/kv": "^3.0.0"
+  }
+}

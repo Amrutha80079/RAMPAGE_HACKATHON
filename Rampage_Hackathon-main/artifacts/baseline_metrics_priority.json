@@ -1,0 +1,27 @@
+{
+  "model": "priority",
+  "weighted_f1": 0.562946771912099,
+  "labels": [
+    "high",
+    "low",
+    "medium"
+  ],
+  "confusion_matrix": [
+    [
+      201,
+      36,
+      86
+    ],
+    [
+      24,
+      81,
+      37
+    ],
+    [
+      94,
+      74,
+      167
+    ]
+  ],
+  "classification_report_text": "              precision    recall  f1-score   support\n\n        high      0.630     0.622     0.626       323\n         low      0.424     0.570     0.486       142\n      medium      0.576     0.499     0.534       335\n\n    accuracy                          0.561       800\n   macro avg      0.543     0.564     0.549       800\nweighted avg      0.571     0.561     0.563       800\n"
+}

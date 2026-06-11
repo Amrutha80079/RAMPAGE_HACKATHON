@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoRoute AI – Support Dashboard</title>
+
+  <!-- Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <!-- Your CSS -->
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+
+<body class="app">
+  <main class="container py-4 py-lg-5">
+    <header class="mb-4 text-center">
+      <div class="brand-pill mb-3 mx-auto">AutoRoute AI • Intelligent Routing System</div>
+      <h1 class="display-title">Support-Triage-AI</h1>
+      <p class="lead mt-2">Predicts TEAM and PRIORITY for incoming tickets, with confidence-based routing.</p>
+
+      <div class="system-pill mx-auto mt-3">
+        <span class="dot"></span>
+        <span>System Operational</span>
+      </div>
+    </header>
+
+    <!-- KPIs -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="card glass kpi">
+          <div class="card-body p-3">
+            <div class="kpi-label">Processed</div>
+            <div class="kpi-value" id="kpiProcessed">0</div>
+            <div class="kpi-sub">Tickets</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card glass kpi">
+          <div class="card-body p-3">
+            <div class="kpi-label">Avg confidence</div>
+            <div class="kpi-value" id="kpiAvgConf">0%</div>
+            <div class="kpi-sub">Rolling</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card glass kpi">
+          <div class="card-body p-3">
+            <div class="kpi-label">Critical issues</div>
+            <div class="kpi-value" id="kpiCritical">0</div>
+            <div class="kpi-sub">Priority: Critical</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-3">
+        <div class="card glass kpi">
+          <div class="card-body p-3">
+            <div class="kpi-label">Top team</div>
+            <div class="kpi-value" id="kpiTopTeam">—</div>
+            <div class="kpi-sub">Most routed</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="row g-4 align-items-stretch">
+      <!-- Left column -->
+      <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="card glass flex-fill">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="m-0">Incoming Ticket Stream</h5>
+              <span id="status" class="status small"></span>
+            </div>
+
+            <textarea id="ticketText" class="form-control ticket-box" rows="8"
+              placeholder="Paste customer support query here..."></textarea>
+
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button id="predictBtn" class="btn btn-primary btn-lg" onclick="runPredict()">
+                <span class="btn-label">Process Ticket</span>
+                <span class="spinner-border spinner-border-sm ms-2 d-none" id="btnSpinner"></span>
+              </button>
+
+              <button class="btn btn-outline-light" onclick="simulateBurst()">Simulate</button>
+
+              <button class="btn btn-outline-light" onclick="fillExample('billing')">Billing</button>
+              <button class="btn btn-outline-light" onclick="fillExample('returns')">Returns</button>
+              <button class="btn btn-outline-light" onclick="fillExample('outage')">Outage</button>
+              <button class="btn btn-outline-light" onclick="fillExample('security')">Security</button>
+              <button class="btn btn-outline-light" onclick="fillExample('vague')">Vague</button>
+
+              <button class="btn btn-outline-secondary ms-auto" onclick="clearText()">Clear</button>
+            </div>
+
+            <div class="mt-3 small hint">
+              Tip: Use “Vague” to show MANUAL_TRIAGE. Use “Security” to show Critical/High tickets.
+            </div>
+          </div>
+        </div>
+
+        <div class="card glass flex-fill">
+          <div class="card-body p-4">
+            <h5 class="m-0 mb-3">Live Processing Queue</h5>
+            <div id="queue" class="queue"></div>
+            <div id="queueEmpty" class="empty mt-2">No tickets processed yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div class="col-lg-7 d-flex flex-column gap-4">
+        <div class="card glass">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="m-0">Latest Routing Decision</h5>
+              <div class="threshold-pill">TEAM_THRESHOLD: <span id="thresholdVal">team_threshold</span></div>
+            </div>
+
+            <div id="emptyState" class="empty">Run a prediction to see results.</div>
+
+            <div id="result" class="d-none">
+              <div id="decisionBanner" class="decision-banner mb-3">
+                <div class="tiny-label">Decision</div>
+                <div class="decision-text" id="decision">—</div>
+                <div class="tiny-label mt-1">Latency: <span id="latency">0</span> ms</div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <div class="metric-card">
+                    <div class="tiny-label">TEAM</div>
+                    <div class="metric-title" id="team">—</div>
+                    <div class="chip">Confidence <span id="teamConf">0.000</span></div>
+                    <div class="conf-bar mt-3"><div id="teamBar" class="conf-fill" style="width:0%"></div></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="metric-card">
+                    <div class="tiny-label">PRIORITY</div>
+                    <div class="metric-title" id="priority">—</div>
+                    <div class="chip">Confidence <span id="priConf">0.000</span></div>
+                    <div class="conf-bar mt-3"><div id="priBar" class="conf-fill" style="width:0%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <details class="mt-4">
+                <summary class="tiny-label">Raw JSON</summary>
+                <pre class="json-box mt-2" id="raw"></pre>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4 align-items-stretch">
+          <div class="col-md-6">
+            <div class="card glass h-100">
+              <div class="card-body p-4">
+                <h5 class="m-0 mb-3">Urgency Distribution</h5>
+                <div class="chart-wrap"><canvas id="urgencyChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="card glass h-100">
+              <div class="card-body p-4">
+                <h5 class="m-0 mb-3">Team Workload</h5>
+                <div class="chart-wrap"><canvas id="teamChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="card glass">
+              <div class="card-body p-4">
+                <h5 class="m-0 mb-3">Confidence Trend</h5>
+                <div class="chart-wrap tall"><canvas id="confChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-note small text-center">
+          Built with FastAPI + scikit-learn TF‑IDF models.
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

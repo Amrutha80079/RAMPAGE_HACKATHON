@@ -1,0 +1,4 @@
+{
+  "weighted_f1": 0.5692891143648584,
+  "report": "              precision    recall  f1-score   support\n\n        high      0.622     0.669     0.645       251\n         low      0.457     0.533     0.492       120\n      medium      0.578     0.494     0.533       269\n\n    accuracy                          0.570       640\n   macro avg      0.553     0.566     0.557       640\nweighted avg      0.573     0.570     0.569       640\n"
+}
